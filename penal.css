@@ -1,0 +1,1331 @@
+/* ================================================================
+   Letragol · Pantallas inmersivas: transición del árbitro y penal.
+   Se carga después de style.css para tomar el control de la escena.
+   ================================================================ */
+
+body.modo-penal {
+  background: #04120e;
+}
+
+body.modo-penal #app {
+  max-width: 680px;
+  padding: 0.4rem 0.45rem 0.75rem;
+}
+
+body.modo-penal .marcador {
+  display: none;
+}
+
+/* ---------- Tribuna con hinchas ---------- */
+
+.tribuna {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tribuna-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tribuna::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(255, 255, 255, 0.06), transparent 55%),
+    linear-gradient(180deg, rgba(2, 10, 8, 0.3) 0%, transparent 22%, transparent 80%, rgba(2, 10, 8, 0.22) 100%);
+  pointer-events: none;
+}
+
+/* Celebrar el gol con un destello en la tribuna (sólo opacidad, liviano)
+   en vez de animar a cientos de hinchas. */
+.tribuna::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(255, 236, 170, 0.34), transparent 62%),
+    linear-gradient(180deg, rgba(255, 244, 210, 0.16), transparent 60%);
+}
+
+.escena-penal.es-gol .tribuna::before {
+  animation: tribuna-gol 0.7s ease-out;
+}
+
+@keyframes tribuna-gol {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ================================================================
+   Transición: resultado de la ronda + árbitro señalando el arco
+   ================================================================ */
+
+.escena-transicion {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 1.15rem);
+  min-height: calc(100dvh - 1.15rem);
+  border-radius: 18px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(122, 205, 173, 0.25);
+  background:
+    radial-gradient(ellipse at 50% 10%, rgba(65, 190, 140, 0.22), transparent 52%),
+    linear-gradient(180deg, #05140f 0%, #0a2a20 46%, #0b3a27 46.5%, #0e4a31 72%, #0b3b28 100%);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
+}
+
+.escena-transicion .transicion-tribuna {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: auto;
+  height: 42%;
+  opacity: 0.42;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 42%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 42%);
+}
+
+.escena-transicion .transicion-tribuna .tribuna-svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+}
+
+.escena-transicion .transicion-tribuna::after {
+  display: none;
+}
+
+.escena-transicion::before {
+  content: "";
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: 0;
+  height: 54%;
+  z-index: 1;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.045) 0 9%, transparent 9% 18%);
+}
+
+.transicion-contenido {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 5vh 0.8rem 0.95rem;
+}
+
+.transicion-info {
+  padding: 0.85rem 0.9rem;
+  text-align: center;
+  border-radius: 16px;
+  border: 1px solid rgba(122, 205, 173, 0.32);
+  background: rgba(4, 24, 18, 0.86);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+}
+
+.transicion-titulo {
+  margin: 0 0 0.45rem;
+  color: var(--acento);
+  font-size: clamp(1.15rem, 5vw, 1.45rem);
+  line-height: 1.2;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.transicion-lineas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.transicion-lineas p {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.4;
+  color: var(--suave);
+}
+
+.transicion-lineas strong {
+  color: var(--texto);
+  letter-spacing: 0.03em;
+}
+
+.transicion-pie {
+  margin: 0.1rem 0 0;
+  text-align: center;
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--acento);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+}
+
+.transicion-barra {
+  height: 6px;
+  margin-top: 0.1rem;
+  border-radius: 99px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.transicion-barra span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #38d39f, #ffd166);
+  transform-origin: left center;
+  animation: barra-tiempo linear forwards;
+}
+
+@keyframes barra-tiempo {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Escena del árbitro */
+
+.arbitro-escena {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 205px;
+  padding: 0 0.2rem 0.1rem;
+}
+
+.arbitro-dibujo {
+  position: relative;
+  z-index: 0;
+  width: min(58%, 245px);
+  transform-origin: 50% 100%;
+  animation: arbitro-bob 1.6s ease-in-out infinite;
+}
+
+.arbitro-dibujo::after {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -2%;
+  height: 8%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.46) 0%, rgba(0, 0, 0, 0) 70%);
+}
+
+.arbitro-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.arbitro-svg .brazo-senal {
+  transform-origin: 138px 68px;
+  animation: arbitro-senala 0.7s ease-in-out infinite alternate;
+}
+
+.arbitro-svg .silbato {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: silbato-late 0.42s ease-in-out infinite alternate;
+}
+
+.arbitro-svg .silbido {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  animation: silbido-sale 0.65s ease-out infinite;
+}
+
+@keyframes arbitro-bob {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-6px) rotate(1deg); }
+}
+
+@keyframes arbitro-senala {
+  from { transform: rotate(-8deg); }
+  to { transform: rotate(6deg); }
+}
+
+@keyframes silbato-late {
+  from { transform: scale(1) rotate(-3deg); }
+  to { transform: scale(1.15) rotate(4deg); }
+}
+
+@keyframes silbido-sale {
+  0% { opacity: 0.95; transform: scale(0.86) translateX(0); }
+  100% { opacity: 0; transform: scale(1.14) translateX(6px); }
+}
+
+.arco-mini-dibujo {
+  position: relative;
+  z-index: 0;
+  width: min(35%, 148px);
+  margin-bottom: 23%;
+  animation: arco-late 1.15s ease-in-out infinite;
+}
+
+.arco-mini-dibujo::before {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 209, 102, 0.32) 0%, rgba(255, 209, 102, 0) 66%);
+}
+
+.arco-mini-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@keyframes arco-late {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.055) translateY(-4px); }
+}
+
+/* Transición sin árbitro (ronda sin adivinar) */
+
+.transicion-icono {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 170px;
+  font-size: clamp(5rem, 26vw, 8rem);
+  line-height: 1;
+  animation: flotar 2.8s ease-in-out infinite;
+}
+
+/* ================================================================
+   Penal: escena a pantalla completa, sin textos
+   ================================================================ */
+
+.escena-penal {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 1.15rem);
+  height: calc(100dvh - 1.15rem);
+  min-height: 560px;
+  max-height: 900px;
+  margin: 0;
+  padding: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(122, 205, 173, 0.22);
+  background:
+    radial-gradient(ellipse 46% 18% at 16% 0%, rgba(196, 236, 255, 0.32), transparent 72%),
+    radial-gradient(ellipse 46% 18% at 84% 0%, rgba(196, 236, 255, 0.32), transparent 72%),
+    linear-gradient(
+      180deg,
+      #03110c 0%,
+      #08251b 22%,
+      #0c3527 44%,
+      #0b3d2b 56%,
+      #0e5537 56.2%,
+      #0f5e3c 76%,
+      #0b452e 100%
+    );
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.45);
+}
+
+/* La tribuna se apoya justo arriba del césped (56% desde arriba) y
+   conserva su proporción: la gente se ve chica, como en una cancha. */
+.escena-penal .tribuna {
+  top: auto;
+  bottom: 44%;
+  height: auto;
+  overflow: visible;
+}
+
+.escena-penal .tribuna-svg {
+  position: static;
+  width: 100%;
+  height: auto;
+}
+
+/* Césped con franjas, línea de gol, punto y semicírculo del penal */
+.campo-lineas {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 56%;
+  bottom: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.campo-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Fogonazo de gol / atajada (sin mix-blend-mode: sólo opacidad) */
+.escena-penal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 47%, rgba(255, 255, 255, 0.55), transparent 58%);
+}
+
+.escena-penal.es-gol::after {
+  animation: fogonazo 0.85s ease-out forwards;
+  background: radial-gradient(circle at 50% 46%, rgba(255, 236, 170, 0.75), transparent 60%);
+}
+
+.escena-penal.es-atajada::after {
+  animation: fogonazo 0.85s ease-out forwards;
+  background: radial-gradient(circle at 50% 46%, rgba(255, 107, 107, 0.5), transparent 60%);
+}
+
+@keyframes fogonazo {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+
+/* Arco con perspectiva */
+.campo-penal {
+  position: absolute;
+  left: 50%;
+  bottom: 35.5%;
+  z-index: 3;
+  width: min(80%, 500px);
+  transform: translateX(-50%);
+}
+
+.arco {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 400 / 200;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.arco::after {
+  content: none;
+  display: none;
+}
+
+.arco-red {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transform-origin: 50% 83%;
+}
+
+.arco-penal-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Zonas clicables: invisibles, con una grilla sutil dentro del arco */
+.zonas {
+  position: absolute;
+  left: 9.4%;
+  right: 9.4%;
+  top: 16.5%;
+  bottom: 17.5%;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 4px;
+  padding: 3px;
+}
+
+.zona {
+  appearance: none;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  border: 1px dashed rgba(242, 255, 249, 0.2);
+  border-radius: 8px;
+  background: rgba(3, 18, 13, 0.06);
+  color: transparent;
+  font-size: 0;
+  line-height: 0;
+  text-shadow: none;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, opacity 0.25s ease;
+}
+
+/* Luz que respira: un halo aparte que sólo anima opacidad y escala
+   (lo hace el compositor). Antes se animaba box-shadow y se repintaba. */
+.zona::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 255, 249, 0.5) 0%, rgba(242, 255, 249, 0.2) 40%, rgba(242, 255, 249, 0) 70%);
+  opacity: 0.3;
+  transform: scale(0.82);
+  pointer-events: none;
+  will-change: opacity, transform;
+  animation: luz-zona 3.6s ease-in-out infinite;
+}
+
+/* Punto fijo, blanco semitransparente */
+.zona::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  border: 1.6px solid rgba(242, 255, 249, 0.56);
+  background: rgba(242, 255, 249, 0.22);
+  opacity: 0.85;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+/* Cada punto respira con un desfase distinto: sube y baja de luz suave,
+   sin parpadeo, como una pequeña luz blanca semitransparente. */
+.zona:nth-child(1)::before { animation-delay: -0.1s; }
+.zona:nth-child(2)::before { animation-delay: -1.7s; }
+.zona:nth-child(3)::before { animation-delay: -0.8s; }
+.zona:nth-child(4)::before { animation-delay: -2.2s; }
+.zona:nth-child(5)::before { animation-delay: -1.1s; }
+.zona:nth-child(6)::before { animation-delay: -2.8s; }
+
+@keyframes luz-zona {
+  0%, 100% { opacity: 0.26; transform: scale(0.8); }
+  50% { opacity: 0.9; transform: scale(1.12); }
+}
+
+.zona:hover:not(:disabled) {
+  background: rgba(242, 255, 249, 0.07);
+  border-color: rgba(242, 255, 249, 0.45);
+}
+
+.zona:hover:not(:disabled)::before,
+.zona:focus-visible::before {
+  animation: none;
+  opacity: 0.95;
+  transform: scale(1.25);
+}
+
+.zona:hover:not(:disabled)::after,
+.zona:focus-visible::after {
+  opacity: 1;
+  transform: scale(1.28);
+  border-color: rgba(242, 255, 249, 0.9);
+  background: rgba(242, 255, 249, 0.6);
+}
+
+.zona:active:not(:disabled) {
+  background: rgba(242, 255, 249, 0.18);
+  border-color: rgba(242, 255, 249, 0.75);
+}
+
+.zona:focus-visible {
+  outline: 2px solid rgba(242, 255, 249, 0.85);
+  outline-offset: -3px;
+}
+
+.zona:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+/* Al patear, las zonas que no se usaron se apagan y dejan de animarse */
+.escena-penal.en-vuelo .zona:not(.elegida) {
+  opacity: 0;
+  border-color: transparent;
+}
+
+.escena-penal.en-vuelo .zona::before,
+.escena-penal.en-vuelo .zona::after {
+  animation: none;
+}
+
+.escena-penal.en-vuelo .zona:not(.elegida)::before,
+.escena-penal.en-vuelo .zona:not(.elegida)::after {
+  opacity: 0;
+}
+
+.zona.elegida {
+  border-style: solid;
+  border-color: rgba(242, 255, 249, 0.85);
+  background: rgba(242, 255, 249, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(242, 255, 249, 0.4), 0 0 20px rgba(242, 255, 249, 0.2);
+}
+
+.zona.elegida::before {
+  animation: none;
+  opacity: 1;
+  transform: scale(1.35);
+}
+
+.zona.elegida::after {
+  opacity: 1;
+  transform: scale(1.22);
+  border-color: rgba(242, 255, 249, 0.95);
+  background: rgba(242, 255, 249, 0.85);
+}
+
+/* Arquero: de frente, con guantes, se tira hacia la zona elegida */
+.arquero {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  z-index: 5;
+  width: 20%;
+  max-width: 82px;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transform-origin: 50% 62%;
+  transition: transform 0.46s cubic-bezier(0.2, 0.78, 0.25, 1);
+  will-change: transform;
+}
+
+/* Sombra y brillo de atajada sin filter: capas baratas */
+.arquero::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -1%;
+  height: 12%;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.44) 0%, rgba(0, 0, 0, 0) 70%);
+}
+
+.arquero::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  z-index: -2;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle, rgba(255, 209, 102, 0.55) 0%, rgba(255, 209, 102, 0) 68%);
+  transition: opacity 0.2s ease;
+}
+
+.arquero .pj-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  animation: arquero-listo 1.5s ease-in-out infinite;
+}
+
+/* Brazos del arquero: en reposo caen abiertos; al lanzarse se estiran
+   hacia los costados (rotan y se alargan desde el hombro). */
+.arquero .brazo {
+  transform-box: view-box;
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.25, 1);
+  will-change: transform;
+}
+
+.arquero .brazo-izq {
+  transform-origin: 35px 63px;
+  transform: rotate(-48deg);
+}
+
+.arquero .brazo-der {
+  transform-origin: 85px 63px;
+  transform: rotate(48deg);
+}
+
+/* Al lanzarse los dos brazos suben por encima de la cabeza y se estiran
+   hacia el balón (formando una V). Como el cuerpo rota hacia el palo
+   elegido, las manos quedan apuntando hacia ese lado, no de costado. */
+.arquero.se-tira .brazo-izq {
+  transform: rotate(81deg) scaleX(1.425);
+}
+
+.arquero.se-tira .brazo-der {
+  transform: rotate(-81deg) scaleX(1.425);
+}
+
+/* Los guantes acompañan a las manos hasta arriba, a los lados de la cabeza */
+.arquero .guante-estirada {
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.25, 1);
+  will-change: transform;
+}
+
+.arquero.se-tira .guante-estirada.guante-izq {
+  transform: translate(16px, -59px);
+}
+
+.arquero.se-tira .guante-estirada.guante-der {
+  transform: translate(-16px, -59px);
+}
+
+/* Guantes del arquero: cerrados en reposo; al lanzarse se abren los dedos */
+.arquero .guante {
+  transform-box: fill-box;
+  transform-origin: 50% 78%;
+  transition: opacity 0.16s ease, transform 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.arquero .guante-abierto {
+  opacity: 0;
+  transform: scale(0.6, 0.68);
+}
+
+.arquero .guante-cerrado {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.arquero .guante-abierto .dedo {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: rotate(var(--cierre, 0deg));
+  transition: transform 0.26s cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+
+.arquero .guante-abierto .d1 { --cierre: 12deg; }
+.arquero .guante-abierto .d2 { --cierre: 5deg; }
+.arquero .guante-abierto .d3 { --cierre: -3deg; }
+.arquero .guante-abierto .d4 { --cierre: -11deg; }
+
+.arquero.se-tira .guante-abierto {
+  opacity: 1;
+  transform: scale(1);
+  transition-delay: 0.04s;
+}
+
+.arquero.se-tira .guante-cerrado {
+  opacity: 0;
+  transform: scale(0.84, 0.74);
+}
+
+.arquero.se-tira .guante-abierto .dedo {
+  transform: rotate(0deg);
+  transition-delay: 0.05s;
+}
+
+@keyframes arquero-listo {
+  0%, 100% { transform: translateY(0) scale(1.02, 0.98); }
+  50% { transform: translateY(-3px) scale(0.985, 1.02); }
+}
+
+/* Arquero distraído: queda clavado en el lugar, sin bailecito de espera */
+.arquero.distraido .pj-svg {
+  animation: none;
+}
+
+/* Pelota en el punto del penal */
+.pelota {
+  position: absolute;
+  left: 42%;
+  top: 90.5%;
+  z-index: 8;
+  width: clamp(26px, 8vw, 36px);
+  pointer-events: none;
+  line-height: 0;
+  transform: translate(-50%, -50%) rotate(0deg);
+  transition: transform 0.56s cubic-bezier(0.25, 0.7, 0.4, 1);
+  will-change: transform;
+}
+
+.pelota-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* En atajada, la pelota se desvía desde donde terminó su vuelo */
+.pelota.desviada .pelota-svg {
+  animation: pelota-desviada 0.5s cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+}
+
+@keyframes pelota-desviada {
+  0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+  55% { transform: translate(34px, -44px) scale(1.1) rotate(70deg); }
+  100% { transform: translate(88px, 24px) scale(1.28) rotate(120deg); }
+}
+
+/* Pateador: de espaldas, mirando al arquero */
+.pateador {
+  position: absolute;
+  left: 31%;
+  bottom: 1%;
+  z-index: 6;
+  width: clamp(108px, 31vw, 150px);
+  pointer-events: none;
+  transform: translateX(-50%);
+  transform-origin: 50% 94%;
+}
+
+.pateador::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -1%;
+  height: 10%;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.46) 0%, rgba(0, 0, 0, 0) 70%);
+}
+
+.pateador .pj-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 50% 100%;
+  animation: pateador-idle 1.8s ease-in-out infinite;
+}
+
+@keyframes pateador-idle {
+  0%, 100% { transform: translateY(0) rotate(-1.2deg); }
+  50% { transform: translateY(-2px) rotate(1.2deg); }
+}
+
+.pateador.pateando {
+  animation: patada 0.62s cubic-bezier(0.3, 1.2, 0.5, 1) forwards;
+}
+
+.pateador.pateando .pj-svg {
+  animation: none;
+}
+
+@keyframes patada {
+  0% { transform: translateX(-50%) translate(0, 0) rotate(0deg); }
+  28% { transform: translateX(-50%) translate(8px, -4px) rotate(-5deg); }
+  52% { transform: translateX(-50%) translate(34px, -12px) rotate(-10deg); }
+  72% { transform: translateX(-50%) translate(28px, -6px) rotate(3deg); }
+  100% { transform: translateX(-50%) translate(24px, -4px) rotate(0deg); }
+}
+
+/* El pateador se cae si se rompe los ligamentos o si algo peor pasa */
+.pateador.caido .pj-svg {
+  animation: pateador-cae 0.85s cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
+}
+
+@keyframes pateador-cae {
+  0% { transform: translateY(0) rotate(0deg); }
+  28% { transform: translateY(2%) rotate(-12deg); }
+  100% { transform: translateY(9%) rotate(80deg); }
+}
+
+/* El pateador se resbala con el pasto, se cae al piso y yerra el tiro */
+.pateador.resbalando .pj-svg {
+  animation: pateador-resbala 0.9s cubic-bezier(0.3, 0.85, 0.45, 1) forwards;
+}
+
+@keyframes pateador-resbala {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  14% { transform: translate(4px, -7px) rotate(-10deg); }
+  32% { transform: translate(10px, 4px) rotate(18deg); }
+  58% { transform: translate(14px, 7%) rotate(60deg); }
+  76% { transform: translate(14px, 10%) rotate(88deg); }
+  88%, 100% { transform: translate(12px, 8%) rotate(80deg); }
+}
+
+/* Efectos de resultado dentro de la escena (sólo transform y opacidad) */
+.arco-red::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 42%, rgba(255, 240, 190, 0.5), transparent 66%);
+}
+
+.escena-penal.es-gol .arco-red {
+  animation: red-gol 0.55s ease-out;
+}
+
+.escena-penal.es-gol .arco-red::after {
+  animation: red-brillo 0.55s ease-out;
+}
+
+@keyframes red-gol {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.018, 1.03); }
+  100% { transform: scale(1); }
+}
+
+@keyframes red-brillo {
+  0% { opacity: 0; }
+  35% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.escena-penal.es-atajada .arquero::before {
+  opacity: 1;
+}
+
+/* ---------- Evento: la policía se lleva al pateador ---------- */
+
+.arresto-comitiva {
+  position: absolute;
+  left: 31%;
+  bottom: 1%;
+  z-index: 7;
+  width: clamp(108px, 31vw, 150px);
+  aspect-ratio: 120 / 176;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: arresto-policias 5s cubic-bezier(0.25, 0.6, 0.3, 1) forwards;
+  will-change: transform;
+}
+
+.arresto-comitiva .poli {
+  position: absolute;
+  bottom: 0;
+  width: 82%;
+}
+
+.arresto-comitiva .poli-izq { right: 86%; }
+.arresto-comitiva .poli-der { left: 86%; transform: scaleX(-1); }
+
+.arresto-comitiva .poli-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  animation: arresto-trote 0.3s ease-in-out infinite alternate;
+}
+
+.pateador.arrestado {
+  animation: arresto-pateador 5s cubic-bezier(0.25, 0.6, 0.3, 1) forwards;
+  will-change: transform;
+}
+
+.pateador.arrestado .pj-svg {
+  animation: arresto-trote 0.3s ease-in-out 2.2s infinite alternate;
+}
+
+@keyframes arresto-policias {
+  0% { transform: translateX(calc(-50% + var(--ancho-escena, 360px) * 0.90)); }
+  10% { transform: translateX(calc(-50% + var(--ancho-escena, 360px) * 0.66)); }
+  20% { transform: translateX(calc(-50% + var(--ancho-escena, 360px) * 0.42)); }
+  30% { transform: translateX(calc(-50% + var(--ancho-escena, 360px) * 0.16)); }
+  38%, 44% { transform: translateX(-50%); }
+  55% { transform: translateX(calc(-50% - var(--ancho-escena, 360px) * 0.12)); }
+  66% { transform: translateX(calc(-50% - var(--ancho-escena, 360px) * 0.27)); }
+  78% { transform: translateX(calc(-50% - var(--ancho-escena, 360px) * 0.45)); }
+  90% { transform: translateX(calc(-50% - var(--ancho-escena, 360px) * 0.66)); }
+  100% { transform: translateX(calc(-50% - var(--ancho-escena, 360px) * 0.82)); }
+}
+
+@keyframes arresto-pateador {
+  0%, 44% { transform: translateX(-50%); }
+  55% { transform: translateX(calc(-50% - var(--ancho-escena, 360px) * 0.12)); }
+  66% { transform: translateX(calc(-50% - var(--ancho-escena, 360px) * 0.27)); }
+  78% { transform: translateX(calc(-50% - var(--ancho-escena, 360px) * 0.45)); }
+  90% { transform: translateX(calc(-50% - var(--ancho-escena, 360px) * 0.66)); }
+  100% { transform: translateX(calc(-50% - var(--ancho-escena, 360px) * 0.82)); }
+}
+
+@keyframes arresto-trote {
+  from { transform: translateY(0) rotate(-2.5deg); }
+  to { transform: translateY(-4px) rotate(2.5deg); }
+}
+
+/* ---------- Evento: abducción alienígena ---------- */
+
+.escena-penal.alien-pateador {
+  --alien-x: 31%;
+  --alien-abajo: 15%;
+  --vuelo: -0.62;
+}
+
+.escena-penal.alien-arquero {
+  --alien-x: 50%;
+  --alien-abajo: 46%;
+  --vuelo: -0.44;
+}
+
+.alien-escena {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+}
+
+.nave-alien {
+  position: absolute;
+  left: var(--alien-x, 50%);
+  top: 8%;
+  width: clamp(86px, 27vw, 128px);
+  opacity: 0;
+  transform: translateX(-50%);
+  animation: nave-alien 5s cubic-bezier(0.25, 0.7, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.nave-cuerpo {
+  animation: nave-alien-flota 0.9s ease-in-out infinite alternate;
+}
+
+.nave-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+@keyframes nave-alien {
+  0% { opacity: 0; transform: translate(calc(-50% + 90px), -120px) rotate(-10deg) scale(0.5); }
+  12% { opacity: 1; transform: translate(-50%, 0) rotate(0deg) scale(1); }
+  20% { transform: translate(-50%, -4px) rotate(-2deg) scale(1); }
+  30% { transform: translate(-50%, 3px) rotate(2deg) scale(1); }
+  40% { transform: translate(-50%, 0) rotate(0deg) scale(1); }
+  74% { opacity: 1; transform: translate(-50%, 0) rotate(0deg) scale(1); }
+  88% { opacity: 1; transform: translate(-50%, -18px) rotate(3deg) scale(1.02); }
+  100% { opacity: 0; transform: translate(calc(-50% + 70px), -180px) rotate(12deg) scale(0.5); }
+}
+
+@keyframes nave-alien-flota {
+  from { transform: translateY(0) rotate(-1.5deg); }
+  to { transform: translateY(-4px) rotate(1.5deg); }
+}
+
+.rayo-alien {
+  position: absolute;
+  left: var(--alien-x, 50%);
+  top: calc(8% + clamp(48px, 15vw, 68px));
+  bottom: var(--alien-abajo, 20%);
+  width: clamp(74px, 24vw, 112px);
+  opacity: 0;
+  transform: translateX(-50%) scaleY(0);
+  transform-origin: 50% 0%;
+  clip-path: polygon(38% 0%, 62% 0%, 100% 100%, 0% 100%);
+  background: linear-gradient(180deg, rgba(190, 255, 230, 0.1) 0%, rgba(150, 255, 210, 0.45) 45%, rgba(190, 255, 235, 0.78) 100%);
+  animation: rayo-alien 3.6s ease-out 1.1s forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes rayo-alien {
+  0% { opacity: 0; transform: translateX(-50%) scaleY(0) scaleX(0.5); }
+  12% { opacity: 0.95; transform: translateX(-50%) scaleY(1) scaleX(1); }
+  55% { opacity: 0.85; transform: translateX(-50%) scaleY(1) scaleX(1); }
+  75% { opacity: 0.5; transform: translateX(-50%) scaleY(1) scaleX(0.85); }
+  100% { opacity: 0; transform: translateX(-50%) scaleY(1) scaleX(0.3); }
+}
+
+/* La víctima flota por el rayo y desaparece dentro de la nave */
+.escena-penal.alien-pateador #pateador .pj-svg,
+.escena-penal.alien-arquero #arquero .pj-svg {
+  animation: abduccion 1.8s cubic-bezier(0.35, 0.1, 0.55, 1) 1.6s forwards;
+}
+
+@keyframes abduccion {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+  10% { transform: translate(4px, -10px) rotate(-8deg) scale(0.97); opacity: 1; }
+  20% { transform: translate(-4px, -24px) rotate(9deg) scale(0.93); opacity: 1; }
+  75% { opacity: 1; }
+  100% {
+    transform: translate(0, calc(var(--alto-escena, 560px) * var(--vuelo, -0.5))) rotate(360deg) scale(0.35);
+    opacity: 0;
+  }
+}
+
+/* ---------- Cartel de eventos inesperados del penal ---------- */
+
+.cartel-evento {
+  --cartel-borde: rgba(255, 209, 102, 0.9);
+  --cartel-brillo: rgba(255, 209, 102, 0.22);
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: min(92%, 430px);
+  padding: 0.65rem 0.75rem;
+  border-radius: 14px;
+  border: 2px solid var(--cartel-borde);
+  background:
+    radial-gradient(ellipse at 0% 0%, var(--cartel-brillo), transparent 62%),
+    rgba(10, 5, 5, 0.94);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+  color: #fff7e6;
+  text-align: left;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -18px) scale(0.9);
+  transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+  will-change: opacity, transform;
+}
+
+.cartel-evento.visible {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.cartel-evento[data-tipo="ligamentos"],
+.cartel-evento[data-tipo="muerte"] {
+  --cartel-borde: rgba(255, 107, 107, 0.92);
+  --cartel-brillo: rgba(255, 80, 80, 0.3);
+  background:
+    radial-gradient(ellipse at 0% 0%, var(--cartel-brillo), transparent 62%),
+    rgba(26, 5, 8, 0.95);
+}
+
+.cartel-evento[data-tipo="muerte"] {
+  --cartel-borde: rgba(214, 160, 255, 0.92);
+  --cartel-brillo: rgba(160, 100, 255, 0.3);
+  background:
+    radial-gradient(ellipse at 0% 0%, var(--cartel-brillo), transparent 62%),
+    rgba(14, 5, 24, 0.96);
+}
+
+.cartel-evento[data-tipo="resbalon"] {
+  --cartel-borde: rgba(120, 220, 255, 0.92);
+  --cartel-brillo: rgba(90, 200, 255, 0.24);
+}
+
+.cartel-evento[data-tipo="distraido"] {
+  --cartel-borde: rgba(255, 209, 102, 0.92);
+  --cartel-brillo: rgba(255, 209, 102, 0.24);
+}
+
+.cartel-evento[data-tipo="policia"] {
+  --cartel-borde: rgba(120, 180, 255, 0.92);
+  --cartel-brillo: rgba(80, 140, 255, 0.28);
+}
+
+.cartel-evento[data-tipo="alien"] {
+  --cartel-borde: rgba(140, 255, 190, 0.92);
+  --cartel-brillo: rgba(90, 255, 170, 0.26);
+  background:
+    radial-gradient(ellipse at 0% 0%, var(--cartel-brillo), transparent 62%),
+    rgba(4, 16, 12, 0.96);
+}
+
+.cartel-icono {
+  flex: none;
+  font-size: clamp(1.5rem, 6vw, 2.1rem);
+  line-height: 1;
+}
+
+.cartel-cuerpo {
+  display: block;
+  min-width: 0;
+}
+
+.cartel-titulo {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cartel-borde);
+}
+
+.cartel-mensaje {
+  display: block;
+  margin: 0.15rem 0 0;
+  font-size: clamp(0.8rem, 3.5vw, 0.92rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: #fff7e6;
+}
+
+/* ================================================================
+   Festejo del tercer gol: el goleador corre al banderín del córner
+   y festeja con sus compañeros (sólo transform y opacidad).
+   ================================================================ */
+
+.tarjeta.fin.con-festejo {
+  padding: 0.75rem 0.8rem 1rem;
+}
+
+.festejo-escena {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  max-height: 230px;
+  margin: 0 0 0.7rem;
+  border-radius: 12px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #08251b;
+  border: 1px solid rgba(122, 205, 173, 0.25);
+}
+
+.festejo-fondo-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.banderin-tela {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  animation: banderin-onda 1.15s ease-in-out infinite alternate;
+}
+
+@keyframes banderin-onda {
+  from { transform: skewY(-2.5deg) scaleX(0.97); }
+  to { transform: skewY(3deg) scaleX(1.03); }
+}
+
+.festejo-goleador,
+.festejo-jugador {
+  position: absolute;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+}
+
+.festejo-goleador .pj-svg,
+.festejo-jugador .pj-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.festejo-goleador {
+  left: 3%;
+  bottom: 4%;
+  z-index: 5;
+  width: clamp(44px, 16%, 76px);
+}
+
+.festejo-jugador {
+  z-index: 3;
+  width: clamp(36px, 12.5%, 60px);
+  opacity: 0;
+}
+
+.fj-1 { left: 50%; bottom: 1%; --dx: -58px; --dy: 10px; --giro: -6deg; --retraso: 0.5s; }
+.fj-2 { left: 70%; bottom: 0.5%; --dx: 46px; --dy: 16px; --giro: 5deg; --retraso: 0.66s; }
+.fj-3 { left: 86%; bottom: 6%; --dx: 44px; --dy: 2px; --giro: 4deg; --retraso: 0.82s; width: clamp(32px, 11%, 54px); }
+.fj-4 { left: 37%; bottom: 2%; --dx: -46px; --dy: 14px; --giro: -5deg; --retraso: 0.96s; width: clamp(34px, 11.5%, 56px); }
+
+/* El goleador arranca desde la izquierda y corre hasta el banderín */
+.festejo-escena.en-marcha .festejo-goleador {
+  animation:
+    festejo-corre 1.35s cubic-bezier(0.22, 0.72, 0.3, 1) 0.05s both,
+    festejo-salta 0.62s ease-in-out 1.5s infinite alternate;
+}
+
+.festejo-escena.en-marcha .festejo-goleador .pj-svg {
+  animation: festejo-trote 0.24s ease-in-out 0s 5 alternate;
+}
+
+/* Los compañeros llegan desde afuera y se suman al salto */
+.festejo-escena.en-marcha .festejo-jugador {
+  animation:
+    festejo-llega 0.8s cubic-bezier(0.2, 0.8, 0.3, 1) var(--retraso) both,
+    festejo-salta 0.58s ease-in-out calc(var(--retraso) + 0.85s) infinite alternate;
+}
+
+@keyframes festejo-corre {
+  0% { transform: translateX(0) translateY(0) rotate(-3deg); }
+  35% { transform: translateX(calc(var(--ancho-escena, 320px) * 0.19)) translateY(-4px) rotate(3deg); }
+  70% { transform: translateX(calc(var(--ancho-escena, 320px) * 0.49)) translateY(0) rotate(-2deg); }
+  100% { transform: translateX(calc(var(--ancho-escena, 320px) * 0.60)) translateY(0) rotate(0deg); }
+}
+
+@keyframes festejo-trote {
+  from { transform: translateY(0) rotate(-2deg); }
+  to { transform: translateY(-4px) rotate(2deg); }
+}
+
+@keyframes festejo-llega {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx, -40px), var(--dy, 10px)) rotate(var(--giro, -5deg)) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes festejo-salta {
+  from { transform: translateY(0) rotate(-2.5deg); }
+  to { transform: translateY(-8px) rotate(2.5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festejo-escena.en-marcha .festejo-goleador,
+  .festejo-escena.en-marcha .festejo-jugador,
+  .festejo-escena.en-marcha .festejo-goleador .pj-svg,
+  .banderin-tela {
+    animation: none !important;
+  }
+  .festejo-goleador {
+    transform: translateX(calc(var(--ancho-escena, 320px) * 0.60));
+  }
+  .festejo-jugador {
+    opacity: 1;
+  }
+  .cartel-evento {
+    transition: none;
+  }
+}
+
+/* ---------- Ajustes para pantallas chicas / bajas ---------- */
+
+@media (max-width: 370px) {
+  .transicion-contenido { padding: 3.5vh 0.6rem 0.75rem; }
+  .transicion-info { padding: 0.7rem 0.75rem; }
+  .transicion-lineas p { font-size: 0.82rem; }
+  .arbitro-escena { min-height: 180px; }
+  .arbitro-dibujo { width: min(60%, 215px); }
+  .arco-mini-dibujo { width: min(36%, 128px); }
+  .escena-penal { min-height: 520px; }
+  .campo-penal { width: 84%; bottom: 35%; }
+  .arquero { width: 22%; max-width: 76px; }
+  .zonas { gap: 3px; padding: 2px; }
+  .pateador { left: 30%; width: clamp(102px, 31vw, 132px); }
+  .pelota { left: 41%; top: 90%; width: 26px; }
+}
+
+@media (max-height: 640px) {
+  .escena-penal { min-height: 500px; }
+  .pateador { width: clamp(96px, 26vh, 124px); }
+}
+
+@media (min-width: 700px) {
+  .transicion-contenido { padding-top: 6vh; }
+}
